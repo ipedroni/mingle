@@ -1,0 +1,61 @@
+buildscript {
+    if (project.hasProperty('kccPreview')) {
+        repositories { mavenCentral() }
+        dependencies { classpath 'com.chaquo.python:gradle:17.2.0' }
+    }
+}
+
+plugins {
+    id 'com.android.application'
+}
+
+def kccPreview = providers.gradleProperty('kccPreview').isPresent()
+if (kccPreview) {
+    apply plugin: 'com.chaquo.python'
+}
+
+android {
+    namespace 'br.com.mihontokindle'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'br.com.mihontokindle'
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+        if (kccPreview) {
+            applicationIdSuffix '.kccpreview'
+            versionNameSuffix '-kcc-preview'
+            ndk { abiFilters 'arm64-v8a' }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+if (kccPreview) {
+    android.sourceSets.main.java.srcDir 'src/kccPreview/java'
+    android.sourceSets.main.assets.srcDir 'src/kccPreview/assets'
+    chaquopy {
+        defaultConfig {
+            version = '3.13'
+            buildPython 'E:/Downloads/codex/assets/compartilhados/python/3.13/python.exe'
+            pip {
+                install 'Pillow'
+                install 'numpy'
+                install 'natsort'
+                install 'packaging'
+                install 'python-slugify'
+            }
+        }
+        sourceSets {
+            getByName('main') {
+                srcDir rootProject.file('third_party/kcc/v13.0.3')
+            }
+        }
+    }
+}

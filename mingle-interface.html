@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mingle — Protótipo</title>
+<style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:root{color-scheme:light;--paper:#fafafa;--surface:#fff;--ink:#252525;--muted:#787774;--line:#e9e9e9;--accent:#e87932;--elevated:#f0f0f0;--negative:#ae4d34;--control-height:40px;--control-radius:8px;--control-padding-x:14px;--control-line-height:24px;--label-gap:8px;--label-allcaps-gap:4px}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#191919;--surface:#242424;--ink:#f2f2f2;--muted:#a3a3a3;--line:#363636;--elevated:#303030;--negative:#ef927c}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:400 12px/24px Inter,system-ui,sans-serif}
+main{width:min(100%,480px);min-height:100dvh;margin:auto;padding:24px 20px 0;display:flex;flex-direction:column}
+h1{font-size:28px;line-height:36px;letter-spacing:-.7px;margin:0 0 8px}p{margin:0;color:var(--muted)}
+header{margin-bottom:24px}.card{border:1px solid var(--line);background:var(--surface);border-radius:16px;padding:24px;margin-bottom:12px}.label{display:block;font-size:12px;line-height:16px;font-weight:700;margin-bottom:var(--label-gap)}.label.allcaps{font-size:10px;margin-bottom:var(--label-allcaps-gap);text-transform:uppercase}.folder{display:block;font-size:14px;line-height:20px;margin-bottom:12px}
+button,input{font:inherit}button{border:1px solid var(--line);border-radius:var(--control-radius);background:var(--surface);color:var(--ink);cursor:pointer;min-height:var(--control-height);padding:7px var(--control-padding-x);line-height:var(--control-line-height)}button:hover{background:var(--elevated)}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}button:disabled{opacity:.4;cursor:not-allowed}.card p{margin:4px 0 12px;font-size:10px;line-height:16px}
+input[type=email]{display:block;width:100%;height:var(--control-height);border:1px solid var(--line);border-radius:var(--control-radius);background:var(--surface);padding:0 var(--control-padding-x);color:var(--ink);line-height:var(--control-line-height)}
+section{margin-top:12px}.heading,.actions{display:flex;align-items:center;gap:8px}.heading{justify-content:flex-start;gap:8px;margin-bottom:4px}h2{font-size:16px;line-height:24px;margin:0}output{background:var(--elevated);border-radius:999px;padding:4px 8px;font-size:10px;line-height:16px;font-weight:700}.batch{margin:8px 0}.batch button{background:transparent;border-color:transparent}.batch button:hover{background:var(--elevated)}.footer{position:sticky;bottom:0;margin-top:auto;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:var(--paper)}.footer button{flex:1}.footer .primary{flex:1.2;background:var(--accent);color:#252525;border-color:var(--accent)}ul{list-style:none;padding:0;margin:0}li label{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}input[type=checkbox]{accent-color:var(--accent)}#status{margin:8px 0}
+@media(prefers-reduced-motion:reduce){button:active{transform:none}}</style>
+<main>
+<header><h1>Seus capítulos,<br>prontos para ler.</h1><p>Escolha os downloads do Mihon, monte EPUBs e envie para a biblioteca Kindle.</p></header>
+<div class="card"><span class="label">Pasta do Mihon</span><strong class="folder" id="folder">Nenhuma pasta escolhida</strong><button id="pick">Escolher pasta</button></div>
+<form class="card" id="email-form"><label class="label" for="email">E-mail pessoal do Kindle</label><input id="email" aria-describedby="email-help" type="email" placeholder="nome_123@kindle.com" required><p id="email-help">Use o endereço pessoal exibido nas configurações do Kindle.</p><button>Salvar endereço</button></form>
+<section><div class="heading"><h2>Capítulos encontrados</h2><output id="count" aria-label="Capítulos encontrados">0</output></div><p id="summary" aria-live="polite">Escolha a pasta para começar.</p><div class="actions batch"><button id="all">Selecionar todos</button><button id="clear">Limpar seleção</button></div><ul id="list"></ul><p id="status" role="status"></p></section>
+<footer class="actions footer"><button class="primary" id="export">Criar EPUB e enviar</button></footer>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const chapters = ['Job Hunting Cat — Oneshot', 'Capítulo 02', 'Capítulo 03'];
+const selections = () => [...byId('list').querySelectorAll('input')];
+function updateSummary() {
+  const boxes = selections();
+  const checked = boxes.filter(box => box.checked).length;
+  byId('all').disabled = checked === boxes.length;
+  byId('clear').disabled = checked === 0;
+  byId('export').disabled = checked === 0;
+  byId('count').textContent = boxes.length;
+  byId('summary').textContent = boxes.length ? boxes.filter(box => box.checked).length + ' de ' + boxes.length + ' selecionados.' : 'Escolha a pasta para começar.';
+}
+function showExample() {
+  byId('folder').textContent = 'Mihon / Downloads';
+  byId('list').replaceChildren(...chapters.map(title => {
+    const row = document.createElement('li');
+    const label = document.createElement('label');
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    label.append(checkbox, ' ' + title);
+    row.append(label);
+    return row;
+  }));
+  byId('status').textContent = 'Prévia com capítulos de exemplo.';
+  updateSummary();
+}
+byId('pick').onclick = showExample;
+byId('list').onchange = updateSummary;
+for (const id of ['all', 'clear']) byId(id).onclick = () => {
+  selections().forEach(box => { box.checked = id === 'all'; });
+  updateSummary();
+};
+byId('email-form').onsubmit = event => { event.preventDefault(); byId('status').textContent = 'Endereço confirmado na prévia.'; };
+byId('export').onclick = () => { byId('status').textContent = selections().some(box => box.checked) ? 'Prévia: aqui o app iniciaria a conversão.' : 'Selecione um capítulo para continuar.'; };
+updateSummary();
+</script>
+</html>

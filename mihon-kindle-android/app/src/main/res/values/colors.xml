@@ -1,0 +1,12 @@
+<resources>
+    <color name="ink">#252525</color>
+    <color name="paper">#FAFAFA</color>
+    <color name="card">#FFFFFF</color>
+    <color name="plum">#E87932</color>
+    <color name="plum_dark">#C85F1E</color>
+    <color name="muted">#787774</color>
+    <color name="line">#E9E9E9</color>
+    <color name="soft_plum">#F0F0F0</color>
+    <color name="positive">#24744B</color>
+    <color name="negative">#AE4D34</color>
+</resources>

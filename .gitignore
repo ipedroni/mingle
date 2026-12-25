@@ -1,0 +1,16 @@
+.gradle/
+.android/
+.idea/
+local.properties
+**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+.env*
+/debug/
+/dist/
+/_library_transfer_tmp/
+/kcc-source-*.zip
+/docs/backlog/minha-lista-anime/
+/CODEX-START-PROMPT.md
